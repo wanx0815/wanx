@@ -1812,6 +1812,7 @@
     }).catch(() => {});
   }
   async function calculateMeihua(options = {}) {
+    const silent = !!options.silent;
     const summary = $('#meihuaChartSummary');
     summary.classList.remove('error');
     summary.textContent = '正在起卦…';
@@ -1875,8 +1876,10 @@
       if (options.newChart) startNewChartCase('meihua');
       applyMeihuaChart(chart, meta);
       summary.textContent = `${guaName(upper, lower)} · ${meihuaMovingLabel[moving - 1]}动 · 体${chart.ti} 用${chart.yong}`;
-      notify(`梅花起卦完成：${guaName(upper, lower)}，${meihuaMovingLabel[moving - 1]}动。`);
-      closeMeihuaChartModal();
+      if (!silent) {
+        notify(`梅花起卦完成：${guaName(upper, lower)}，${meihuaMovingLabel[moving - 1]}动。`);
+        closeMeihuaChartModal();
+      }
     } catch (error) {
       summary.classList.add('error');
       summary.textContent = error?.message || '起卦失败，请检查输入。';
@@ -2646,6 +2649,7 @@
     $$('.template-tab').forEach(b => b.classList.toggle('active', b === btn));
     requestAnimationFrame(() => renderTemplate(btn.dataset.template));
     if (btn.dataset.template === 'liuren') autoLiurenToNow().catch(() => {});
+    if (btn.dataset.template === 'meihua') autoMeihuaToNow().catch(() => {});
   }));
   function openFieldPicker(select) {
     if (!select) return;
@@ -3532,5 +3536,17 @@
     $('#liurenDateInput').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     $('#liurenTimeInput').value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     await calculateLiurenFromDate({ silent: true });
+  }
+  // 首次切到梅花时按当前时间自动起卦，不再停在示例盘上。
+  let meihuaAuto = false;
+  async function autoMeihuaToNow() {
+    if (meihuaAuto) return;
+    meihuaAuto = true;
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    $('#meihuaDateInput').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    $('#meihuaTimeInput').value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    setMeihuaMode('time');
+    await calculateMeihua({ silent: true });
   }
 })();
