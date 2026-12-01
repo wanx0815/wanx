@@ -2004,7 +2004,8 @@
     const patterns = liurenPatterns(chart);
     // 格局按「课体·格局」排；引擎对涉害课只给见机/察微/缀瑕这类格名，这里补上课体。
     const principleText = /^(见机|察微|缀瑕)$/.test(chart.principle) ? `涉害·${chart.principle}` : chart.principle;
-    const passes = [...chart.passes].reverse().map(p => `<div class="pass-vrow"><em>${p.six}</em><strong class="${wxGlow(p.dun).trim()}" data-char="${p.dun || ""}">${p.dun || "空"}</strong><span class="z${wxGlow(p.branch)}" data-char="${p.branch}"><span class="life-host">${markBranch(p.branch)}${lifeMark(p.branch)}</span></span><span class="j${genGlow(p.general)}" data-char="${shortGen(p.general)}">${shortGen(p.general)}</span></div>`).join("");
+    // 三传自上而下：初传在最上、末传在最下（引擎顺序即初→中→末，不再反转）。
+    const passes = chart.passes.map(p => `<div class="pass-vrow"><em>${p.six}</em><strong class="${wxGlow(p.dun).trim()}" data-char="${p.dun || ""}">${p.dun || "空"}</strong><span class="z${wxGlow(p.branch)}" data-char="${p.branch}"><span class="life-host">${markBranch(p.branch)}${lifeMark(p.branch)}</span></span><span class="j${genGlow(p.general)}" data-char="${shortGen(p.general)}">${shortGen(p.general)}</span></div>`).join("");
     const scopeLines = patterns.slice(0, 3).map(item => `<div class="scope-line"><b>${item.line}</b><span>${item.note}</span></div>`).join("")
       || `<div class="scope-line"><span>${chart.note || '依九宗门取传'}</span></div>`;
     const title = `<div class="title-block"><em>${principleText}</em><span>${liurenMeta.moonGeneral}将${liurenMeta.hourBranch}时</span><div class="scope-head">毕法赋</div>${scopeLines}<div class="tseal">课</div></div>`;
