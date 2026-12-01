@@ -168,6 +168,8 @@
     notesSaveTimer = setTimeout(() => {
       noteLines = $$('.note-line', notesEl).map(line => line.textContent.replace(/\u00a0/g, ' ').trim());
       try { localStorage.setItem(notesKey(), JSON.stringify(noteLines)); } catch (error) { /* 忽略 */ }
+      // 案例库据此把批注写进当前案例的断语思路。
+      document.dispatchEvent(new CustomEvent('ink:notes-saved', { detail: { template: notesTemplate(), lines: noteLines } }));
     }, 220);
   }
 
@@ -232,6 +234,7 @@
     clearTimeout(notesSaveTimer);
     const lines = $$('.note-line', notesEl).map(line => line.textContent.replace(/\s+/g, ' ').trim());
     try { localStorage.setItem(`${NOTES_KEY}.${notesFor}`, JSON.stringify(lines)); } catch (error) { /* 忽略 */ }
+    document.dispatchEvent(new CustomEvent('ink:notes-saved', { detail: { template: notesFor, lines } }));
     notesFor = next;
     noteLines = loadNotes();
     renderNotes();
@@ -252,6 +255,24 @@
     if (last && !last.textContent.trim()) { last.focus(); return; }
     createLine('', true);
     saveNotesSoon();
+  });
+
+  /* 案例库接管批注：载入案例换成案例自己的断语思路，新起盘清空。 */
+  document.addEventListener('ink:set-notes', event => {
+    const tpl = event.detail?.template;
+    const lines = event.detail?.lines;
+    if (!tpl || !Array.isArray(lines)) return;
+    const next = lines.length ? lines.map(String) : [''];
+    try { localStorage.setItem(`${NOTES_KEY}.${tpl}`, JSON.stringify(next)); } catch (error) { /* 忽略 */ }
+    if (tpl !== notesTemplate()) return;
+    noteLines = next;
+    renderNotes();
+  });
+  document.addEventListener('ink:reset-notes', event => {
+    const tpl = event.detail?.template;
+    if (!tpl) return;
+    try { localStorage.setItem(`${NOTES_KEY}.${tpl}`, JSON.stringify([''])); } catch (error) { /* 忽略 */ }
+    if (tpl === notesTemplate()) { noteLines = ['']; renderNotes(); }
   });
 
   /* 纸张浮层：面板 / 案例共用一个遮罩 */

@@ -1811,7 +1811,7 @@
       if (currentTemplate === 'meihua') renderTemplate('meihua');
     }).catch(() => {});
   }
-  async function calculateMeihua() {
+  async function calculateMeihua(options = {}) {
     const summary = $('#meihuaChartSummary');
     summary.classList.remove('error');
     summary.textContent = '正在起卦…';
@@ -1872,6 +1872,7 @@
         `本卦 <b>${guaName(upper, lower)}</b>（${upper}上${lower}下）· 互卦 <b>${guaName(chart.mutualUpper, chart.mutualLower)}</b> · 变卦 <b>${guaName(chart.changedUpper, chart.changedLower)}</b>`,
         `${meihuaMovingLabel[moving - 1]}动 · 体 <b>${chart.ti}${trigramElement[chart.ti]}</b> 用 <b>${chart.yong}${trigramElement[chart.yong]}</b>`,
       ] };
+      if (options.newChart) startNewChartCase('meihua');
       applyMeihuaChart(chart, meta);
       summary.textContent = `${guaName(upper, lower)} · ${meihuaMovingLabel[moving - 1]}动 · 体${chart.ti} 用${chart.yong}`;
       notify(`梅花起卦完成：${guaName(upper, lower)}，${meihuaMovingLabel[moving - 1]}动。`);
@@ -2099,6 +2100,9 @@
     qimenPatternTimer = null;
     if (template !== 'qimen') { qimenPatterns.mode = null; }
     currentTemplate = template;
+    // 所问之事按盘式独立保存：重建盘面前先回灌本盘式的题目字段。
+    if (template === 'qimen') qimenMeta.question = QUESTIONS.qimen || '';
+    else if (template === 'liuren') liurenMeta.question = QUESTIONS.liuren || '';
     const elementList = allTemplates[template];
     const renderers = { qimen: renderQimen, bazi: renderBazi, liuren: renderLiuren, meihua: renderMeihua };
     boardContent.innerHTML = renderers[template]();
@@ -2106,6 +2110,8 @@
     stageSurface.classList.add(`template-${template}`);
     $('#stageTitle').textContent = ({ qimen: '奇门九宫', bazi: '四柱', liuren: '大六壬', meihua: '梅花卦象' })[template];
     $('#stageSubtitle').textContent = '';
+    const inkQuestion = document.getElementById('inkQuestion');
+    if (inkQuestion) inkQuestion.value = QUESTIONS[template] || '';
     $('#baziEntryTrigger').hidden = template !== 'bazi';
     $('#qimenChartTrigger').hidden = template !== 'qimen';
     $('#liurenChartTrigger').hidden = template !== 'liuren';
@@ -2272,7 +2278,7 @@
       pillar.hidden = (window.LunarUtil?.ZHI_HIDE_GAN?.[part.branch] || []).map(gan => ({ gan, ss: shiShen(gan) }));
     });
   }
-  async function calculateBaziFromDate() {
+  async function calculateBaziFromDate(options = {}) {
     const summary = $('#baziDateSummary');
     summary.classList.remove('error');
     summary.textContent = '正在加载历法组件并计算四柱…';
@@ -2307,6 +2313,7 @@
         {stem:eight.getTimeGan(),branch:eight.getTimeZhi(),xunKong:eight.getTimeXunKong()},
       ];
       if (parts.some(part => !part.stem || !part.branch)) throw new Error('历法组件未返回完整四柱，请检查输入。');
+      if (options.newChart) startNewChartCase('bazi');
       const gender = Number($('#baziGenderInput').value || 1);
       setBaziPillars(parts, gender);
       const yun = eight.getYun(gender, sect);
@@ -2426,6 +2433,7 @@
         day: { gan: exactDay[0], zhi: exactDay[1] },
         hour: { gan: hourGz[0], zhi: hourGz[1] },
       }, term);
+      if (options.newChart) startNewChartCase('qimen');
       applyQimenChart(chart);
       qimenMeta.solar = `${year}年${month}月${day}日 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
       qimenMeta.lunar = `${lunar.getYearInChinese()}年${lunar.getMonthInChinese()}月${lunar.getDayInChinese()} ${hourGz[1]}时`;
@@ -2483,6 +2491,7 @@
       // 中气换将；占时取正时。昼夜贵人固定按 卯–申 为昼。
       const prevQi = lunar.getPrevQi();
       const hourBranch = hourGz[1];
+      if (options.newChart) startNewChartCase('liuren');
       liurenMeta.dayStem = dayGz[0];
       liurenMeta.dayBranch = dayGz[1];
       liurenMeta.hourBranch = hourBranch;
@@ -2781,24 +2790,24 @@
   $('#baziEntryTrigger').addEventListener('click', openBaziDateModal);
   $('#baziDateClose').addEventListener('click', closeBaziDateModal);
   $('#baziDateCancel').addEventListener('click', closeBaziDateModal);
-  $('#baziCalculateBtn').addEventListener('click', calculateBaziFromDate);
+  $('#baziCalculateBtn').addEventListener('click', () => calculateBaziFromDate({ newChart: true }));
   $$('.date-mode-switch button').forEach(button => button.addEventListener('click', () => setBaziDateMode(button.dataset.dateMode)));
   $('#baziDateModal').addEventListener('click', event => { if (event.target === $('#baziDateModal')) closeBaziDateModal(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('#baziDateModal').classList.contains('open')) closeBaziDateModal(); });
   $('#qimenChartTrigger').addEventListener('click', openQimenChartModal);
   $('#qimenChartClose').addEventListener('click', closeQimenChartModal);
   $('#qimenChartCancel').addEventListener('click', closeQimenChartModal);
-  $('#qimenCalculateBtn').addEventListener('click', calculateQimenFromDate);
+  $('#qimenCalculateBtn').addEventListener('click', () => calculateQimenFromDate({ newChart: true }));
   $('#liurenChartTrigger').addEventListener('click', openLiurenChartModal);
   $('#liurenChartClose').addEventListener('click', closeLiurenChartModal);
   $('#liurenChartCancel').addEventListener('click', closeLiurenChartModal);
-  $('#liurenCalculateBtn').addEventListener('click', calculateLiurenFromDate);
+  $('#liurenCalculateBtn').addEventListener('click', () => calculateLiurenFromDate({ newChart: true }));
   $('#qimenChartModal').addEventListener('click', event => { if (event.target === $('#qimenChartModal')) closeQimenChartModal(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('#qimenChartModal').classList.contains('open')) closeQimenChartModal(); });
   $('#meihuaChartTrigger').addEventListener('click', openMeihuaChartModal);
   $('#meihuaChartClose').addEventListener('click', closeMeihuaChartModal);
   $('#meihuaCancel').addEventListener('click', closeMeihuaChartModal);
-  $('#meihuaCalculateBtn').addEventListener('click', calculateMeihua);
+  $('#meihuaCalculateBtn').addEventListener('click', () => calculateMeihua({ newChart: true }));
   $$('[data-meihua-mode]').forEach(btn => btn.addEventListener('click', () => setMeihuaMode(btn.dataset.meihuaMode)));
   $('#meihuaChartModal').addEventListener('click', event => { if (event.target === $('#meihuaChartModal')) closeMeihuaChartModal(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('#meihuaChartModal').classList.contains('open')) closeMeihuaChartModal(); });
@@ -2827,6 +2836,80 @@
   try {
     mergeCases(JSON.parse(window.localStorage.getItem(CASE_KEY) || 'null'));
   } catch (error) { /* 本地存储不可用时按空库处理 */ }
+
+  // 所问之事 / 批注按盘式各存一份，并自动写进该盘式的「当前案例」：
+  // 题目作案例名，批注作断语思路。起局/起课/起卦/排盘后清空，下一题另起一条。
+  const QUESTION_KEY = 'motion.questions.v1';
+  const ACTIVE_CASE_KEY = 'motion.activecase.v1';
+  let QUESTIONS = {};
+  let ACTIVE_CASE = {};
+  try { QUESTIONS = JSON.parse(window.localStorage.getItem(QUESTION_KEY) || '{}') || {}; } catch (error) { QUESTIONS = {}; }
+  try { ACTIVE_CASE = JSON.parse(window.localStorage.getItem(ACTIVE_CASE_KEY) || '{}') || {}; } catch (error) { ACTIVE_CASE = {}; }
+  const saveQuestions = () => { try { window.localStorage.setItem(QUESTION_KEY, JSON.stringify(QUESTIONS)); } catch (error) { /* 忽略 */ } };
+  const saveActiveCase = () => { try { window.localStorage.setItem(ACTIVE_CASE_KEY, JSON.stringify(ACTIVE_CASE)); } catch (error) { /* 忽略 */ } };
+  function notesTextFor(tpl) {
+    const notesEl = document.getElementById('inkNotes');
+    if (tpl === currentTemplate && notesEl) {
+      return $$('.note-line', notesEl).map(line => line.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+    }
+    try {
+      const lines = JSON.parse(window.localStorage.getItem(`ink.notes.v1.${tpl}`) || 'null');
+      return Array.isArray(lines) ? lines.map(line => String(line).trim()).filter(Boolean).join('\n') : '';
+    } catch (error) { return ''; }
+  }
+  const caseSyncTimers = {};
+  function scheduleCaseSync(tpl) {
+    clearTimeout(caseSyncTimers[tpl]);
+    caseSyncTimers[tpl] = setTimeout(() => syncActiveCase(tpl), 400);
+  }
+  function syncActiveCase(tpl) {
+    const list = caseData[tpl] || (caseData[tpl] = []);
+    const name = String(QUESTIONS[tpl] || '').trim();
+    const puzzle = notesTextFor(tpl);
+    let item = ACTIVE_CASE[tpl] ? list.find(entry => entry.id === ACTIVE_CASE[tpl]) : null;
+    if (!item) {
+      if (tpl !== currentTemplate || (!name && !puzzle)) return;
+      item = { id: `c${Date.now().toString(36)}`, auto: true, name: '', puzzle: '', ...caseSnapshot() };
+      list.unshift(item);
+      ACTIVE_CASE[tpl] = item.id;
+      saveActiveCase();
+    } else if (item.auto && !item.feedback && !name && !puzzle) {
+      // 自动建出来的案例被清空后不留空壳。
+      list.splice(list.indexOf(item), 1);
+      ACTIVE_CASE[tpl] = null;
+      saveActiveCase();
+      persistCases();
+      return;
+    }
+    if (item.name === name && item.puzzle === puzzle) return;
+    item.name = name;
+    item.puzzle = puzzle;
+    if (tpl === 'qimen' || tpl === 'liuren') item.question = name;
+    persistCases();
+  }
+  // 新起盘：旧案例先落盘，再清题目与批注，下一题另起一条。
+  function startNewChartCase(tpl) {
+    syncActiveCase(tpl);
+    QUESTIONS[tpl] = '';
+    saveQuestions();
+    if (tpl === 'qimen') qimenMeta.question = '';
+    if (tpl === 'liuren') liurenMeta.question = '';
+    ACTIVE_CASE[tpl] = null;
+    saveActiveCase();
+    document.dispatchEvent(new CustomEvent('ink:reset-notes', { detail: { template: tpl } }));
+  }
+  document.getElementById('inkQuestion')?.addEventListener('input', event => {
+    const tpl = currentTemplate;
+    QUESTIONS[tpl] = event.target.value;
+    saveQuestions();
+    if (tpl === 'qimen') qimenMeta.question = QUESTIONS[tpl];
+    if (tpl === 'liuren') liurenMeta.question = QUESTIONS[tpl];
+    scheduleCaseSync(tpl);
+  });
+  document.addEventListener('ink:notes-saved', event => {
+    const tpl = event.detail?.template;
+    if (tpl && caseData[tpl]) scheduleCaseSync(tpl);
+  });
 
   function persistCases() {
     const body = JSON.stringify(caseData);
@@ -2927,6 +3010,12 @@
     if (!item) return;
     item.feedback = $('#caseFeedbackInput', caseDrawer)?.value || '';
     item.puzzle = $('#casePuzzleInput', caseDrawer)?.value || '';
+    // 断语思路与批注是同一份内容：当前案例的批注跟着更新。
+    if (ACTIVE_CASE[currentTemplate] === item.id) {
+      document.dispatchEvent(new CustomEvent('ink:set-notes', {
+        detail: { template: currentTemplate, lines: item.puzzle ? String(item.puzzle).split('\n') : [''] },
+      }));
+    }
     persistCases();
     notify('反馈已保存。');
   }
@@ -2999,13 +3088,18 @@
 
   function openCaseEditor(id) {
     const existing = id ? (caseData[currentTemplate] || []).find(item => item.id === id) : null;
-    caseDraft = existing ? { ...existing } : { id: '', name: '', category: caseFilter === '全部' ? '' : caseFilter, ...caseSnapshot() };
+    // 新建案例默认带上当前盘式的所问之事与批注，正好是名称与断语思路。
+    caseDraft = existing ? { ...existing } : {
+      id: '', name: QUESTIONS[currentTemplate] || '', puzzle: notesTextFor(currentTemplate),
+      category: caseFilter === '全部' ? '' : caseFilter, ...caseSnapshot(),
+    };
     renderCaseDrawer();
   }
 
   function deleteCaseDraft() {
     if (!caseDraft?.id) return;
     caseData[currentTemplate] = (caseData[currentTemplate] || []).filter(item => item.id !== caseDraft.id);
+    if (ACTIVE_CASE[currentTemplate] === caseDraft.id) { ACTIVE_CASE[currentTemplate] = null; saveActiveCase(); }
     persistCases();
     caseDraft = null;
     renderCaseDrawer();
@@ -3018,6 +3112,8 @@
     const draft = {
       ...caseDraft,
       id: caseDraft.id || `c${Date.now().toString(36)}`,
+      // 手动保存过的案例不再按自动案例处理（清空题目时不删记录）。
+      auto: false,
       name: ($('#caseNameInput', caseDrawer)?.value || '').trim() || '未命名',
       category: ($('#caseCategoryInput', caseDrawer)?.value || '').trim(),
       gender: $('#caseGenderInput', caseDrawer)?.value || '',
@@ -3034,6 +3130,9 @@
     const list = caseData[currentTemplate] || (caseData[currentTemplate] = []);
     const index = list.findIndex(item => item.id === draft.id);
     if (index >= 0) list[index] = draft; else list.unshift(draft);
+    // 保存的这条成为当前案例，之后的题目/批注继续写回它。
+    ACTIVE_CASE[currentTemplate] = draft.id;
+    saveActiveCase();
     if (draft.category) {
       const cats = caseData.cats[currentTemplate] || (caseData.cats[currentTemplate] = []);
       if (!cats.includes(draft.category)) cats.push(draft.category);
@@ -3084,6 +3183,14 @@
   async function loadCaseById(id) {
     const item = (caseData[currentTemplate] || []).find(entry => entry.id === id);
     if (!item) return;
+    // 载入的案例即成为该盘式的当前案例：题目、批注跟着案例走。
+    QUESTIONS[currentTemplate] = item.question || item.name || '';
+    saveQuestions();
+    ACTIVE_CASE[currentTemplate] = item.id;
+    saveActiveCase();
+    document.dispatchEvent(new CustomEvent('ink:set-notes', {
+      detail: { template: currentTemplate, lines: item.puzzle ? String(item.puzzle).split('\n') : [''] },
+    }));
     try {
       if (currentTemplate === 'bazi') {
         setBaziPillars([0, 1, 2, 3].map(i => ({ stem: item.stems?.[i] || '甲', branch: item.branches?.[i] || '子' })), item.gender === '女' ? 0 : 1);
