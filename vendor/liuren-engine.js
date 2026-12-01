@@ -232,7 +232,10 @@ var LiurenEngine = (function () {
     OFFICIALS.forEach(function (name, index) {
       byHeaven[BRANCHES[mod(start + step * index, 12)]] = name;
     });
-    return { byHeaven: byHeaven, noble: noble, earthBelow: earthBelow, clockwise: clockwise, dayNight: dayNight === 'night' ? '夜' : '昼' };
+    return { byHeaven: byHeaven, noble: noble, earthBelow: earthBelow, clockwise: clockwise, dayNight: dayNight === 'night' ? '夜' : '昼',
+      // 昼夜两贵都带出去：盘上标注当班那位，另一位淡标对照
+      nobleDay: DAY_NOBLE[dayStem], nobleNight: NIGHT_NOBLE[dayStem],
+      nobleAlt: dayNight === 'night' ? DAY_NOBLE[dayStem] : NIGHT_NOBLE[dayStem] };
   }
 
   // 遁干：按日干支所在旬，给任一地支遁出天干；旬空两支无干。
