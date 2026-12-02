@@ -1158,12 +1158,12 @@ html[data-theme="paper"] .wx-金 { --wx: #e8b71a; }
 .liuren-chart .scope-line b { display: block; font: 400 10.5px/1.35 var(--serif); color: var(--ink); letter-spacing: .5px; }
 .liuren-chart .scope-line span { display: block; font: 8.5px/1.4 var(--sans); color: var(--ink-3); letter-spacing: .3px; }
 .liuren-chart .pass-scope { height: 17px; padding-left: 8px; font: 11px/17px var(--serif); letter-spacing: 3px; color: var(--ink-3); }
-/* 十二长生小字挂在字的上方，不占字位、不挤动原字；位置固定，不随空亡圆圈出现而位移 */
+/* 十二长生小字挂在字的上方，不占字位、不挤动原字；水平中心对准空亡圆圈中心 */
 .liuren-chart .life-host { position: relative; }
 .liuren-chart .ln-life {
-  /* 字的右外侧 +5.5px 起，垂直上抬到字顶以上；有圆圈时也不改变 */
-  position: absolute; left: calc(100% + 5.5px); top: -.6em;
-  font: 9px/1 var(--sans); font-style: normal; color: #a83f2f; letter-spacing: 0; pointer-events: none;
+  /* 圆圈中线在字的右外侧 +10px（4px 间距 + 12px 直径的一半）；再平移自身一半宽度使中心重合 */
+  position: absolute; left: calc(100% + 10px); top: -.6em; transform: translateX(-50%);
+  font: 9px/1 var(--sans); font-style: normal; color: #a83f2f; letter-spacing: 0; white-space: nowrap; pointer-events: none;
 }
 
 /* 五行色开关：开启时字取五行色并关掉下三分之一外发光；关闭时维持墨字 + 外发光 */
