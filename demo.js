@@ -1201,7 +1201,9 @@
   };
   const qimenDoorLevel = { 开门:'吉', 休门:'吉', 生门:'吉', 景门:'平', 伤门:'凶', 杜门:'凶', 死门:'凶', 惊门:'凶' };
   const qimenGodNature = { 值符:['贵人','吉'], 腾蛇:['虚惊','凶'], 太阴:['暗助','吉'], 六合:['和合','吉'], 白虎:['争斗','凶'], 玄武:['盗欺','凶'], 九地:['守藏','平'], 九天:['扬动','吉'] };
-  const qimenJiXing = { 戊:'zhen', 己:'kun', 庚:'gen', 辛:'li', 壬:'xun', 癸:'xun' };
+  // 六仪击刑按「该干实际落到的那一支」判，不看宫位本身：
+  // 甲子戊刑卯、甲戌己刑未、甲申庚刑寅、甲午辛自刑午、甲辰壬自刑辰、甲寅癸刑巳。
+  const qimenJiXingBranch = { 戊:'卯', 己:'未', 庚:'寅', 辛:'午', 壬:'辰', 癸:'巳' };
   // 旬首关系：六仪各为旬首（甲子戊、甲戌己、甲申庚、甲午辛、甲辰壬、甲寅癸），
   // 用旬支对宫位地支判六害、六冲、六合；三奇不是旬首，不参与。
   const qimenXunBranch = { 戊:'子', 己:'戌', 庚:'申', 辛:'午', 壬:'辰', 癸:'寅' };
@@ -1210,8 +1212,8 @@
   const qimenLiuChong = [['子','午'],['丑','未'],['寅','申'],['卯','酉'],['辰','戌'],['巳','亥']];
   const qimenLiuHe = [['子','丑'],['寅','亥'],['卯','戌'],['辰','酉'],['巳','申'],['午','未']];
   const branchPairHit = (pairs, a, b) => pairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
-  // 害、冲、合：用该宫实际落到的那一支判——取支与十二长生同一套（按地盘干的阴阳，
-  // 阳干取阳支、阴干取阴支），不是拿宫位所带的两支都比一遍。
+  // 害、冲、合：用该宫实际落到的那一支判——天盘看地盘干、地盘看天盘干，
+  // 阳取阳支、阴取阴支，与十二长生同一套；不是拿宫位所带的两支都比一遍。
   const qimenRelation = (stem, key, refStem) => {
     const xun = qimenXunBranch[stem];
     if (!xun) return '';
@@ -1535,7 +1537,7 @@
     // or 八门/地盘 (row 3).
     const jiField = (p, key, slot, name, marks = '') => !p[key] ? '' : `<span class="qimen-glyph qimen-ji qimen-ji-${slot}" data-qimen-edit="${key}"><span class="qimen-line">${marks}<span class="qimen-value${qimenWxClass(key,p[key])}"${qimenWxAttr(key,p[key])} data-qimen-display="${key}" data-char="${p[key]}">${p[key]}</span></span><span class="qimen-state" data-qimen-edit="${key}State" data-qimen-display="${key}State">${p[key + 'State'] || ''}</span><select class="qimen-picker" data-qimen-field="${key}" data-opts="${baziStems.join(' ')}" aria-label="${p.name}宫${name}">${lazyOptions(baziStems,p[key])}</select></span>`;
     const emblem = `<div class="qimen-emblem" aria-hidden="true"><img src="assets/library/qimen_bagua.svg" alt="" /></div>`;
-    // 旬首是地盘上的那个六仪；值使是当前落宫的八门。
+    // 旬首六仪在天地盘各出现一次，两处都标。
     const xunShouStem = (qimenMeta.xunShou || '').slice(-1);
     // 阳遁 1/8/3/4 宫为内盘，阴遁 9/2/7/6 宫为内盘，内盘连中五宫一起圈住。
     const dunPath = qimenMeta.isYangDun ? 'M100 0V100H200V300' : 'M100 0V200H200V300';
@@ -1545,13 +1547,15 @@
     const stemTags = (p, field) => {
       const stem = p[field] || '';
       const tags = [];
-      // 击刑按天盘六仪（含天盘寄宫干）落宫判断。
-      if ((field === 'heaven' || field === 'extra') && qimenJiXing[stem] === p.key) tags.push(QIMEN_JIXING_MARK);
-      const relation = qimenRelation(stem, p.key, p.earth);
+      // 地盘取支参考天盘阴阳（天盘阳取阳支、阴取阴支），与长生、击刑同一套；天盘取地盘。
+      const refStem = (field === 'earth' || field === 'extraEarth') ? (p.heaven || p.earth) : p.earth;
+      const branch = palaceBranch(p.key, yangStems.has(refStem || stem));
+      if (qimenJiXingBranch[stem] === branch) tags.push(QIMEN_JIXING_MARK);
+      const relation = qimenRelation(stem, p.key, refStem);
       if (relation === 'hai') tags.push(QIMEN_HAI_MARK);
       else if (relation === 'chong') tags.push('<i class="qimen-chong-slot">冲</i>');
       else if (relation === 'he') tags.push('<i class="qimen-he-slot">合</i>');
-      if (xunShouStem && (field === 'earth' || field === 'extraEarth') && stem === xunShouStem) tags.push('<i class="qimen-xun-slot"></i>');
+      if (xunShouStem && stem === xunShouStem) tags.push('<i class="qimen-xun-slot"></i>');
       return markStack(tags, 'left');
     };
     const doorTags = p => markStack(p.door && p.door === qimenMeta.zhiShi ? ['<i class="qimen-shi-slot"></i>'] : [], 'right');
@@ -2008,11 +2012,22 @@
     const patterns = liurenPatterns(chart);
     // 格局按「课体·格局」排；引擎对涉害课只给见机/察微/缀瑕这类格名，这里补上课体。
     const principleText = /^(见机|察微|缀瑕)$/.test(chart.principle) ? `涉害·${chart.principle}` : chart.principle;
+    // 九宗门：课体归到九宗门名，再配一句取传短语，与毕法赋同一版式。
+    const school = /^(元首|重审)$/.test(principleText) ? '贼克'
+      : /^涉害/.test(principleText) ? '涉害'
+      : /^遥克/.test(principleText) ? '遥克'
+      : /^昴星/.test(principleText) ? '昴星'
+      : /^别责/.test(principleText) ? '别责'
+      : /^八专/.test(principleText) ? '八专'
+      : /^伏吟/.test(principleText) ? '伏吟'
+      : /^返吟/.test(principleText) ? '返吟'
+      : /^比用/.test(principleText) ? '比用'
+      : '未定';
     // 三传自上而下：初传在最上、末传在最下（引擎顺序即初→中→末，不再反转）。
     const passes = chart.passes.map(p => `<div class="pass-vrow"><em>${p.six}</em><strong class="${wxGlow(p.dun).trim()}" data-char="${p.dun || ""}">${p.dun || "空"}</strong><span class="z${wxGlow(p.branch)}" data-char="${p.branch}"><span class="life-host">${markBranch(p.branch)}${lifeMark(p.branch)}</span></span><span class="j${genGlow(p.general)}" data-char="${shortGen(p.general)}">${shortGen(p.general)}</span></div>`).join("");
-    const scopeLines = patterns.slice(0, 3).map(item => `<div class="scope-line"><b>${item.line}</b><span>${item.note}</span></div>`).join("")
-      || `<div class="scope-line"><span>${chart.note || '依九宗门取传'}</span></div>`;
-    const title = `<div class="title-block"><em>${principleText}</em><span>${liurenMeta.moonGeneral}将${liurenMeta.hourBranch}时</span><div class="scope-head">毕法赋</div>${scopeLines}<div class="tseal">课</div></div>`;
+    const scopeLines = patterns.slice(0, 2).map(item => `<div class="scope-line"><b>${item.line}</b><span>${item.note}</span></div>`).join("")
+      || `<div class="scope-line"><span>本课未见相应条文</span></div>`;
+    const title = `<div class="title-block"><em>${principleText}</em><span>${liurenMeta.moonGeneral}将${liurenMeta.hourBranch}时</span><div class="scope-head">九宗门</div><div class="scope-line"><b>${school}</b><span>${chart.note || '依九宗门取传'}</span></div><div class="scope-head">毕法赋</div>${scopeLines}<div class="tseal">课</div></div>`;
     // 四课自右向左排：第一课在最右，第四课在最左。
     const lessons = [3,2,1,0].map(i => {
       const l = chart.lessons[i];

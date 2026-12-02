@@ -1144,29 +1144,27 @@ html[data-theme="paper"] .wx-金 { --wx: #e8b71a; }
   }
 }
 
-/* 六壬：顶栏右侧改成格局面板（格局名 + 毕法赋短句），三传上方挂卦名，日干长生标贴在字右上 */
-.liuren-chart .title-block { justify-content: flex-start; gap: 2px; padding: 6px 8px 0; }
+/* 六壬：顶栏右侧改成格局面板（九宗门 + 毕法赋短句），三传上方挂卦名，日干长生标贴在字右上 */
+.liuren-chart .title-block { justify-content: flex-start; gap: 1px; padding: 4px 8px 0; }
 .liuren-chart .title-block em { font-size: 17px; letter-spacing: 3px; text-align: center; }
 .liuren-chart .title-block > span { font-size: 12px; text-align: center; }
 .liuren-chart .title-block .n { font-size: 9px; margin-top: 1px; text-align: center; }
 .liuren-chart .title-block .scope-head {
-  margin-top: 7px; padding-top: 5px; width: 100%;
+  margin-top: 3px; padding-top: 3px; width: 100%;
   border-top: 1px solid rgba(35,36,32,.14);
   font: 9px/1 var(--sans); letter-spacing: 2px; color: #a83f2f; text-align: center;
 }
-.liuren-chart .scope-line { margin-top: 5px; width: 100%; text-align: center; }
+.liuren-chart .scope-line { margin-top: 2px; width: 100%; text-align: center; }
 .liuren-chart .scope-line b { display: block; font: 400 10.5px/1.35 var(--serif); color: var(--ink); letter-spacing: .5px; }
 .liuren-chart .scope-line span { display: block; font: 8.5px/1.4 var(--sans); color: var(--ink-3); letter-spacing: .3px; }
 .liuren-chart .pass-scope { height: 17px; padding-left: 8px; font: 11px/17px var(--serif); letter-spacing: 3px; color: var(--ink-3); }
-/* 十二长生小字挂在字的上方，不占字位、不挤动原字；水平对齐空亡圆圈的中点 */
+/* 十二长生小字挂在字的上方，不占字位、不挤动原字；位置固定，不随空亡圆圈出现而位移 */
 .liuren-chart .life-host { position: relative; }
 .liuren-chart .ln-life {
-  /* 站到空亡圆圈那一格（字的右外侧 +4px 起、12px 宽，中点 +10px）；垂直上抬到字顶以上 */
+  /* 字的右外侧 +5.5px 起，垂直上抬到字顶以上；有圆圈时也不改变 */
   position: absolute; left: calc(100% + 5.5px); top: -.6em;
   font: 9px/1 var(--sans); font-style: normal; color: #a83f2f; letter-spacing: 0; pointer-events: none;
 }
-/* 这一支正好空亡：圆圈占了那一格，长生字整格右移 12px，不跟圆圈重叠 */
-.liuren-chart .life-host:has(.kong-inline) .ln-life { left: calc(100% + 17.5px); }
 
 /* 五行色开关：开启时字取五行色并关掉下三分之一外发光；关闭时维持墨字 + 外发光 */
 html.wx-color-on .wx-glow { color: var(--wx) !important; }
