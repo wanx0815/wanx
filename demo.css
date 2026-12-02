@@ -527,14 +527,20 @@ html[data-font="shoujin"] .qimen-value { font-family: "ShouJin","Aa宋徽宗瘦�
   column-gap: 10px;
   row-gap: 6px;
 }
-/* Divider runs down the middle of the doubled gap between 大运 and 年柱. */
+/* Divider runs down the middle of the doubled gap between 大运 and 年柱.
+   The board has 10px horizontal padding (ink.css), so subtract it from the
+   content width and offset the line by the padding-left. The 1px bar is
+   shifted by half its width so the painted line, not just its left edge,
+   sits on the midpoint. */
 .bazi-board::before {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(82px + (100% - 122px) / 3);
-  border-left: 1px solid rgba(217, 184, 117, .22);
+  left: calc(92px + (100% - 142px) / 3);
+  width: 1px;
+  background: rgba(217, 184, 117, .22);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 .bazi-head { display: flex; align-items: center; justify-content: center; color: #bba77f; font-size: 11px; letter-spacing: 1px; }
@@ -1116,7 +1122,7 @@ html[data-theme="paper"] .bazi-rowlabel { color: var(--accent); }
 html[data-theme="paper"] .bazi-star { color: var(--sub); }
 html[data-theme="paper"] .bazi-hidden { color: var(--sub); }
 html[data-theme="paper"] .bazi-kong { color: var(--sub); }
-html[data-theme="paper"] .bazi-board::before { border-left-color: var(--line); }
+html[data-theme="paper"] .bazi-board::before { background: var(--line); }
 html[data-theme="paper"] .bazi-luck-row + .bazi-luck-row { border-left-color: var(--tile-border); }
 html[data-theme="paper"] .luck-chip { background: rgba(255,255,255,.55); border-color: var(--line); color: var(--sub); }
 html[data-theme="paper"] .luck-chip b { color: var(--sub); }
@@ -1410,8 +1416,8 @@ html[data-chrome="dark"] .palette-name::placeholder { color: #7f93a8; }
     align-content: start;
     margin-top: 12px;
   }
-  /* 竖线落在大运列与年柱列的正中（含列间距）。 */
-  .bazi-board::before { left: calc(33px + (100% - 45px) / 3); }
+  /* 竖线落在大运列与年柱列的正中（含列间距）；同样扣掉盘面 10px 左右内距 */
+  .bazi-board::before { left: calc(43px + (100% - 65px) / 3); }
   .bazi-head { font-size: 10px; letter-spacing: 1px; color: #a2957a; }
   .bazi-rowlabel { font-size: 9px; letter-spacing: 1px; }
   .bazi-star { font-size: 10px; letter-spacing: 1px; padding-bottom: 0; }

@@ -365,7 +365,7 @@ html[data-theme] .stage-surface::after { display: none !important; }
   padding: 22px 10px 16px;
   background: transparent !important;
 }
-.bazi-board::before { border-left-color: var(--line) !important; }
+.bazi-board::before { background: var(--line) !important; }
 .bazi-cell, .hex-card, .liuren-cell, .liuren-pass-row, .liuren-lesson-row, .liuren-core {
   border-color: var(--line) !important;
   background: transparent !important;
