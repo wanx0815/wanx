@@ -21,15 +21,49 @@
   const notesTemplate = () => document.querySelector('.template-tab.active')?.dataset.template || 'all';
   const notesKey = () => `${NOTES_KEY}.${notesTemplate()}`;
 
-  /* 1440 × 900 画布等比缩放；手机走独立布局 */
+  /* 1440 × 900 画布等比缩放；手机走独立布局。
+     窗口比 16:10 更宽（平板横屏、宽屏显示器）时改为按宽度铺满：
+     画布高度压到视口高，盘面吃满腾出的空间，右侧题签不动。 */
   function fitCanvas() {
     if (!canvas) return;
     if (innerWidth <= 900) {
+      canvas.classList.remove('wide-fit');
+      canvas.style.height = '';
+      canvas.style.top = '';
+      canvas.style.transform = '';
       canvas.style.setProperty('--canvas-scale', '1');
       return;
     }
-    const scale = Math.min(innerWidth / 1440, innerHeight / 900);
-    canvas.style.setProperty('--canvas-scale', String(Math.max(0.4, scale)));
+    const byWidth = innerWidth / 1440;
+    const byHeight = innerHeight / 900;
+    if (byWidth > byHeight + 0.001) {
+      const scale = Math.max(0.4, byWidth);
+      const height = innerHeight / scale;
+      canvas.classList.add('wide-fit');
+      canvas.style.height = height + 'px';
+      canvas.style.top = '0';
+      canvas.style.transform = `translateX(-50%) scale(${scale})`;
+      canvas.style.setProperty('--canvas-scale', String(scale));
+      // 奇门：盘面上边 91 + 下移 16，底边与笔架顶边留 16（上移 30 后尺寸同加 30）
+      const qimen = Math.max(420, Math.min(640, height - 192));
+      canvas.style.setProperty('--stage-size', qimen + 'px');
+      canvas.style.setProperty('--stage-fit', Math.min(1, qimen / 560).toFixed(4));
+      // 八字：盘面高 + 批注条 90 + 笔架都在下方（上边 91）
+      const baziH = Math.max(360, Math.min(560, height - 231));
+      const baziW = Math.max(700, Math.min(916, height * 2));
+      canvas.style.setProperty('--bazi-h', Math.round(baziH) + 'px');
+      canvas.style.setProperty('--bazi-w', Math.round(baziW) + 'px');
+      // 排盘后内容约 (盘宽 - 94) / 3 + 190 高，舞台放不下时按此等比缩（留 8px 余量）
+      const baziContent = (baziW - 94) / 3 + 190;
+      const baziFit = Math.min(1, (baziH - 8) / baziContent);
+      canvas.style.setProperty('--bazi-fit', baziFit.toFixed(4));
+      return;
+    }
+    canvas.classList.remove('wide-fit');
+    canvas.style.height = '';
+    canvas.style.top = '';
+    canvas.style.transform = '';
+    canvas.style.setProperty('--canvas-scale', String(Math.max(0.4, byHeight)));
   }
   fitCanvas();
   addEventListener('resize', fitCanvas);

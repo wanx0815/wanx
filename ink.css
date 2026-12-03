@@ -92,7 +92,10 @@ body.sheet-open { overflow: hidden; }
   display: flex; align-items: flex-start; justify-content: space-between;
   background: none; border: 0; backdrop-filter: none;
   z-index: 30;
+  /* 整条透明：宽屏下盘面上移后所问之事压在它下面，只让栏内控件接收点击 */
+  pointer-events: none;
 }
+.topbar > * { pointer-events: auto; }
 .brand-lockup { min-width: 0; gap: 13px; }
 .brand-seal {
   width: 34px; height: 34px; flex: 0 0 34px;
@@ -1186,3 +1189,104 @@ html:not(.wx-color-on) .qimen-value.wx-glow { color: var(--ink) !important; }
 .dock-wx input:checked { border-color: var(--red); }
 .dock-wx input:checked::after { left: 11px; background: var(--red); }
 
+
+/* 宽屏铺满（平板横屏 / 宽屏显示器）：窗口比 16:10 更宽时，ink.js 把画布改成
+   按宽度缩放、高度压到视口高。左侧盘面吃掉腾出的空间，右侧题签宽度不变。
+   放大锚点：盘面右上角留在设计稿位置（奇门 890 / 八字 1132），向左下方长。
+   盘面上边统一为 91（比设计稿 121 上移 30，所问之事随之上移），尺寸相应加大 30。 */
+.design-canvas.wide-fit { transform-origin: top center; }
+.design-canvas.wide-fit .margin-col { top: 70px; bottom: 18px; height: auto; }
+.design-canvas.wide-fit .ink-rule { top: 60px; bottom: 18px; height: auto; }
+
+.design-canvas.wide-fit:has(.stage-surface.template-qimen) .stage-column {
+  left: calc(890px - var(--stage-size, 560px));
+  top: 91px;
+  width: var(--stage-size, 560px);
+  height: var(--stage-size, 560px);
+}
+.design-canvas.wide-fit:has(.stage-surface.template-qimen) .dock {
+  left: calc(890px - var(--stage-size, 560px));
+  width: var(--stage-size, 560px);
+}
+.design-canvas.wide-fit:has(.stage-surface.template-qimen) .chart-tools {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* 六壬 / 梅花：同样以设计稿右边的右上角为锚（890），上边 91，向左下方放大 */
+.design-canvas.wide-fit:has(.stage-surface.template-liuren) .stage-column,
+.design-canvas.wide-fit:has(.stage-surface.template-meihua) .stage-column {
+  left: calc(890px - var(--stage-size, 560px));
+  top: 91px;
+  width: var(--stage-size, 560px);
+  height: var(--stage-size, 560px);
+}
+.design-canvas.wide-fit:has(.stage-surface.template-liuren) .dock,
+.design-canvas.wide-fit:has(.stage-surface.template-meihua) .dock {
+  left: calc(890px - var(--stage-size, 560px));
+  width: var(--stage-size, 560px);
+}
+/* 六壬是 560×560 的固定版式（内部全是绝对定位），舞台小于 560 时整体缩放，
+   以右上角为原点，右边和上边不动。--stage-fit 由 ink.js 按舞台尺寸算。 */
+.design-canvas.wide-fit:has(.stage-surface.template-liuren) .liuren-chart {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 560px !important;
+  height: 560px !important;
+  margin: 0 !important;
+  transform: translateY(-50%) scale(var(--stage-fit, 1));
+  transform-origin: 100% 50%;
+}
+
+.design-canvas.wide-fit:has(.stage-surface.template-bazi) .stage-column {
+  left: calc(1132px - var(--bazi-w, 823px));
+  top: 91px;
+  width: var(--bazi-w, 823px);
+  height: var(--bazi-h, 560px);
+}
+.design-canvas.wide-fit:has(.stage-surface.template-bazi) .stage-board {
+  width: var(--bazi-w, 823px) !important;
+  height: var(--bazi-h, 560px) !important;
+}
+.design-canvas.wide-fit:has(.stage-surface.template-bazi) .bazi-board {
+  width: 100% !important;
+  height: 100% !important;
+}
+.design-canvas.wide-fit:has(.stage-surface.template-bazi) .bazi-stage {
+  --bz-w: min(var(--bazi-w, 823px), 100cqw);
+  padding-left: 0;
+}
+.design-canvas.wide-fit:has(.stage-surface.template-bazi) .margin-col {
+  top: calc(91px + var(--bazi-h, 560px) + 8px);
+  width: calc(var(--bazi-w, 823px) - 94px);
+  height: 90px;
+  bottom: auto;
+  left: calc(1179px - var(--bazi-w, 823px));
+}
+.design-canvas.wide-fit:has(.stage-surface.template-bazi) .dock {
+  left: calc(852px - var(--bazi-w, 823px) / 2);
+  bottom: 4px;
+  height: 34px;
+  padding-top: 6px;
+}
+/* 排盘后盘面下方多出流年 / 大运 / 流月（内容高约 464），舞台矮于内容时整体等比缩，
+   以右上角为原点，右边和上边不动。--bazi-fit 由 ink.js 按盘面宽高算。 */
+.design-canvas.wide-fit:has(.stage-surface.template-bazi):has(.bazi-luck:not([hidden])) .bazi-stage {
+  transform: scale(var(--bazi-fit, 1));
+  transform-origin: 100% 50%;
+}
+
+/* 展示模式：舞台重新按画布居中，压过上面的宽屏定位（特异性高于宽屏规则）。 */
+.app-shell.presentation-mode .design-canvas.wide-fit:has(.stage-surface.template-qimen) .stage-column,
+.app-shell.presentation-mode .design-canvas.wide-fit:has(.stage-surface.template-bazi) .stage-column,
+.app-shell.presentation-mode .design-canvas.wide-fit:has(.stage-surface.template-liuren) .stage-column,
+.app-shell.presentation-mode .design-canvas.wide-fit:has(.stage-surface.template-meihua) .stage-column {
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+}
+/* 电脑版八字舞台在展示模式同样居中（压过 823 宽的定位规则） */
+.app-shell.presentation-mode:has(.stage-surface.template-bazi) .stage-column {
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+}
