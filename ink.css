@@ -57,7 +57,7 @@ body.sheet-open { overflow: hidden; }
   content: "";
   position: absolute;
   left: -4%; right: -4%; bottom: -8%; height: 60%;
-  background: url("assets/ink-mountain.jpg") bottom center / 120% auto no-repeat;
+  background: url("assets/ink-mountain.webp") bottom center / 120% auto no-repeat;
   filter: grayscale(1) brightness(1.45) contrast(.78);
   opacity: .13;
   mix-blend-mode: multiply;
@@ -77,7 +77,7 @@ body.sheet-open { overflow: hidden; }
 }
 .bamboo-corner {
   position: absolute; right: -38px; top: 48px; width: 220px; height: 190px;
-  background: url("assets/ink-bamboo.jpg") 84% 50% / cover no-repeat;
+  background: url("assets/ink-bamboo.webp") 84% 50% / cover no-repeat;
   filter: grayscale(1) brightness(1.4) contrast(.8);
   opacity: .12; mix-blend-mode: multiply; transform: rotate(3deg);
   -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%);
